@@ -1,0 +1,9 @@
+/target/
+/data/
+*.db
+*.db.lock
+*.key
+.env
+config/sigap.toml
+.DS_Store
+Thumbs.db

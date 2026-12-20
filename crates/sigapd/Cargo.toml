@@ -1,0 +1,38 @@
+﻿[package]
+name = "sigapd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "sigapd"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sigapd"
+path = "src/main.rs"
+
+[dependencies]
+sigap-core.workspace = true
+sigap-store.workspace = true
+sigap-detect.workspace = true
+sigap-fim.workspace = true
+sigap-act.workspace = true
+sigap-bot.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+fs2.workspace = true
+hex.workspace = true
+ipnet.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true

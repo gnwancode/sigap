@@ -1,0 +1,9 @@
+.gitignore
+.git
+target
+data
+*.db
+*.lock
+*.key
+.env
+config/sigap.toml

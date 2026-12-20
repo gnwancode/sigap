@@ -1,0 +1,112 @@
+# Sigap — contoh konfigurasi.
+# Salin ke /etc/sigap/config.toml lalu sesuaikan.
+# Semua nilai di bawah adalah default yang aman kecuali ditandai WAJIB.
+
+[telegram]
+# WAJIB diisi "true" jika ingin kontrol lewat Telegram.
+enabled = true
+# Nama environment variable yang menyimpan token BotFather.
+token_env = "SIGAP_TG_TOKEN"
+# WAJIB: hanya user ini yang boleh memberi perintah.
+allowed_user_ids = [123456789]
+# WAJIB: bot hanya melayani chat ini (private chat id = user id).
+allowed_chat_ids = [123456789]
+
+[responder]
+# alert_only | confirm | tiered | auto
+mode = "confirm"
+# Biarkan true selama 24 jam pertama. Semua aksi hanya disimulasikan.
+dry_run = true
+# Masa berlaku tombol persetujuan (detik).
+approval_ttl_secs = 600
+# Temuan dengan kunci sama diabaikan selama jendela ini (detik).
+dedup_window_secs = 600
+max_findings_per_minute = 60
+# WAJIB diisi: IP/CIDR admin, VPN, kantor. Tidak akan pernah diblokir.
+# Loopback, gateway, dan IP sesi SSH aktif ditambahkan otomatis.
+never_ban = ["203.0.113.10/32"]
+# Proses yang tidak boleh dihentikan/dibekukan.
+protected_processes = [
+  "systemd",
+  "init",
+  "sshd",
+  "sigapd",
+  "cron",
+  "dbus-daemon",
+]
+
+[auth]
+enabled = true
+# auto | file | journald
+source = "auto"
+log_paths = ["/var/log/auth.log", "/var/log/secure"]
+journald_units = ["sshd"]
+window_secs = 60
+max_failures = 5
+# Durasi ban bertingkat: ban ke-1, ke-2, ke-3 dan seterusnya.
+escalation_secs = [3600, 21600, 86400]
+# false = hanya baca baris baru; true = baca dari awal file (untuk pengujian).
+from_start = false
+# Retensi event mentah untuk replay lab.
+event_retention_days = 30
+
+[store]
+path = "/var/lib/sigap/sigap.db"
+# Kosongkan untuk memakai <direktori store>/hmac.key.
+key_path = ""
+
+[logging]
+level = "info"
+json = false
+
+[fim]
+# Aktifkan untuk file integrity monitoring dan canary.
+enabled = false
+roots = ["/etc", "/root/.ssh", "/var/www"]
+exclude = ["**/*.log", "**/*.swp", "**/*.tmp", "**/.git/**", "**/node_modules/**"]
+max_file_size_mb = 32
+debounce_ms = 800
+# Deteksi ledakan perubahan (ransomware).
+burst_files = 200
+burst_window_secs = 60
+# Ambil baseline otomatis saat store masih kosong.
+auto_baseline = false
+# Folder tempat file umpan dibuat (harus di dalam roots atau foldernya sendiri).
+canary_dirs = []
+# Config yang disalin ke vault untuk rollback satu tombol.
+vault_paths = [
+  "/etc/ssh/sshd_config",
+  "/etc/sudoers",
+  "/root/.ssh/authorized_keys",
+]
+vault_keep_versions = 5
+vault_max_file_mb = 2
+# Port umpan (banner-only). Kosongkan jika tidak ingin honeypot.
+trap_ports = []
+
+[process]
+# Aktifkan deteksi anomali proses.
+enabled = false
+interval_secs = 10
+cpu_threshold = 85
+cpu_samples = 3
+# Bekukan otomatis pada temuan High/Critical di mode tiered/auto.
+auto_freeze = false
+# Auto-resume proses beku jika operator tidak memutuskan.
+auto_resume_secs = 600
+allow_paths = []
+allow_comms = ["systemd", "sshd", "sigapd"]
+
+[audit]
+# Kirim head rantai audit ke Telegram setiap N jam.
+anchor_interval_hours = 24
+
+# Fase 3 — belum aktif.
+[network]
+enabled = false
+feeds = ["spamhaus_drop", "firehol_level1"]
+
+# Fase 3 — belum aktif.
+[hardening]
+enabled = false
+schedule_cron = "0 6 * * *"
